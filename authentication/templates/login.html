@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login with Upstox</title>
+
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background: linear-gradient(135deg, #5A4FF7, #8F66FF);
+            font-family: "Poppins", sans-serif;
+            color: #fff;
+        }
+
+        .container {
+            text-align: center;
+            background: rgba(255, 255, 255, 0.15);
+            padding: 45px 40px;
+            border-radius: 20px;
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+            width: 90%;
+            max-width: 380px;
+        }
+
+        h1 {
+            margin-bottom: 20px;
+            font-size: 26px;
+            font-weight: 600;
+        }
+
+        a button {
+            padding: 14px 26px;
+            font-size: 16px;
+            font-weight: 600;
+            background: #ffffff;
+            color: #5A4FF7;
+            border: none;
+            border-radius: 30px;
+            cursor: pointer;
+            width: 100%;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.25);
+            transition: 0.25s ease;
+        }
+
+        a button:hover {
+            background: #f4f4f4;
+            transform: translateY(-3px);
+            box-shadow: 0 8px 18px rgba(0,0,0,0.3);
+        }
+
+    </style>
+</head>
+
+<body>
+
+    <div class="container">
+        <h1>Login to Upstox</h1>
+
+        <a href="https://api.upstox.com/v2/login/authorization/dialog?response_type=code&client_id={{ upstox_client_id }}&redirect_uri={{ upstox_redirect_uri }}&state={{ state }}">
+            <button>Login With Upstox</button>
+        </a>
+    </div>
+
+</body>
+</html>

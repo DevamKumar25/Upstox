@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Upstox Profile</title>
+
+  <style>
+    body {
+      margin: 0;
+      font-family: "Poppins", sans-serif;
+      background: linear-gradient(135deg, #5A4FF7, #8F66FF);
+      color: #fff;
+      padding: 40px;
+    }
+
+    .card {
+      max-width: 600px;
+      margin: auto;
+      background: rgba(255,255,255,0.12);
+      padding: 30px;
+      border-radius: 20px;
+      backdrop-filter: blur(12px);
+      box-shadow: 0 8px 20px rgba(0,0,0,0.3);
+    }
+
+    h1 {
+      margin: 0 0 15px 0;
+      font-size: 28px;
+    }
+
+    .item {
+      margin: 10px 0;
+      font-size: 16px;
+      background: rgba(255,255,255,0.15);
+      padding: 12px;
+      border-radius: 12px;
+    }
+
+    .label {
+      font-weight: 600;
+      color: #ffe;
+    }
+
+    .list {
+      margin-top: 5px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .pill {
+      background: #fff;
+      color: #5A4FF7;
+      padding: 6px 14px;
+      border-radius: 20px;
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    a {
+      color: white;
+      text-decoration: underline;
+      font-size: 14px;
+      display: inline-block;
+      margin-top: 20px;
+    }
+  </style>
+</head>
+
+<body>
+  <div class="card">
+    <h1>Upstox Profile</h1>
+
+    <div class="item">
+      <span class="label">Name:</span> {{ profile.user_name }}
+    </div>
+
+    <div class="item">
+      <span class="label">Email:</span> {{ profile.email }}
+    </div>
+
+    <div class="item">
+      <span class="label">User ID:</span> {{ profile.user_id }}
+    </div>
+
+    <div class="item">
+      <span class="label">Broker:</span> {{ profile.broker }}
+    </div>
+
+    <div class="item">
+      <span class="label">User Type:</span> {{ profile.user_type }}
+    </div>
+
+    <div class="item">
+      <span class="label">Active:</span> {{ profile.is_active }}
+    </div>
+
+    <div class="item">
+      <span class="label">Exchanges:</span>
+      <div class="list">
+        {% for ex in profile.exchanges %}
+          <span class="pill">{{ ex }}</span>
+        {% endfor %}
+      </div>
+    </div>
+
+    <div class="item">
+      <span class="label">Products:</span>
+      <div class="list">
+        {% for p in profile.products %}
+        <span class="pill">{{ p }}</span>
+        {% endfor %}
+      </div>
+    </div>
+    <div class="item">
+      <span class="label">Order Types:</span>
+      <div class="list">
+        {% for t in profile.order_types %}
+        <span class="pill">{{ t }}</span>
+        {% endfor %}
+      </div>
+    </div>
+    <a href="{% url 'home' %}">⬅ Back to Home</a>
+  </div>
+</body>
+</html>

@@ -1,0 +1,379 @@
+{% extends 'home.html' %}
+
+{% block title %}Market Data Feed{% endblock %}
+
+{% block extra_head %}
+<style>
+
+/* LIGHT THEME for data visibility */
+:root {
+    --accent: #e6e6e6;
+    --accent-dark: #1a1a1a;
+    --box-bg: #1f1f1f;              
+    --border-light: #333;
+    --btn-bg: #444;
+    --btn-text: #fff;
+}
+
+/* Main container */
+.market-data-container {
+    padding: 25px;
+    background: var(--box-bg);
+    border-radius: 12px;
+    box-shadow: 0 0 20px rgba(0,0,0,0.4);
+    border: 1px solid var(--border-light);
+    max-width: 1300px;
+    margin: 40px auto;
+    color: var(--accent);
+}
+
+/* Titles */
+h2, h3 { margin-bottom: 10px; color: var(--accent); }
+
+/* Status indicator */
+.status-indicator {
+    width: 12px; height: 12px;
+    border-radius: 50%;
+    display: inline-block;
+    margin-right: 8px;
+}
+.connected { background: #28a745; }
+.reconnecting { background: #ffc107; }
+.disconnected { background: #dc3545; }
+
+/* Controls */
+.controls { display: flex; gap: 10px; margin-bottom: 20px; flex-wrap: wrap; }
+
+.controls input,
+.controls select {
+    padding: 10px;
+    border-radius: 6px;
+    border: 1px solid #555;
+    background: #2e2e2e;
+    color: var(--accent);
+    flex: 1;
+    min-width: 200px;
+}
+
+.controls button {
+    padding: 10px 18px;
+    border-radius: 6px;
+    background: #555;
+    color: white;
+    border: none;
+    cursor: pointer;
+    font-weight: 600;
+}
+.controls button:hover { background: #666; }
+
+/* Table container */
+.data-table-container {
+    margin-top: 20px;
+    max-height: 500px;
+    overflow-y: auto;
+    border-radius: 8px;
+    border: 1px solid #333;
+}
+
+/* Table styling */
+table.data-table {
+    width: 100%;
+    border-collapse: collapse;
+    min-width: 1100px;
+    font-size: 0.9rem;
+    color: var(--accent);
+}
+
+.data-table th {
+    padding: 10px 14px;
+    background: #333;
+    border-bottom: 1px solid #444;
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    color: var(--accent);
+}
+
+.data-table td {
+    padding: 10px 14px;
+    border-bottom: 1px solid #2a2a2a;
+}
+
+.data-table tr:hover {
+    background: rgba(255,255,255,0.05);
+}
+
+/* Price movement color */
+.price-up { color: #4cd964; font-weight: bold; }
+.price-down { color: #ff3b30; font-weight: bold; }
+
+/* Raw message area */
+/* .message-area {
+    background: #2d2d2d;
+    padding: 12px;
+    border-radius: 8px;
+    max-height: 200px;
+    overflow-y: auto;
+    font-family: monospace;
+    border: 1px solid #444;
+    color: var(--accent);
+} */
+
+
+/* ---- RAW MESSAGE UI IMPROVED ---- */
+.message-area {
+    background: rgba(255, 255, 255, 0.08);
+    backdrop-filter: blur(6px);
+    border-radius: 12px;
+    padding: 14px 18px;
+    max-height: 260px;
+    overflow-y: auto;
+    font-family: "Fira Code", Consolas, monospace;
+    border: 1px solid rgba(255,255,255,0.12);
+    box-shadow: 0 8px 24px rgba(0,0,0,0.35);
+    color: #e5e5e5;
+    line-height: 1.45;
+    font-size: 0.9rem;
+}
+
+/* each message line */
+.message-area div {
+    padding: 6px 10px;
+    border-left: 3px solid #8F66FF;
+    margin-bottom: 6px;
+    background: rgba(255,255,255,0.05);
+    border-radius: 6px;
+    white-space: pre-wrap;
+    word-break: break-all;
+}
+
+/* smooth scrolling */
+.message-area::-webkit-scrollbar {
+    width: 8px;
+}
+.message-area::-webkit-scrollbar-thumb {
+    background: rgba(255,255,255,0.25);
+    border-radius: 10px;
+}
+.message-area::-webkit-scrollbar-track {
+    background: rgba(255,255,255,0.05);
+}
+
+
+
+
+</style>
+{% endblock %}
+
+{% block main %}
+
+<div class="market-data-container">
+    <h2>Live Market Data Feed</h2>
+
+    <p>
+        Connection Status:
+        <span id="connection-status">
+            <span class="status-indicator disconnected"></span>Disconnected
+        </span>
+    </p>
+
+    <div class="controls">
+        <input id="instrument-keys" placeholder="Enter instrument keys (comma-separated)">
+        <select id="subscription-mode">
+            <option value="ltpc">LTPC</option>
+            <option value="full">Full</option>
+            <option value="full_d30">Full D30</option>
+            <option value="option_greeks">Option Greeks</option>
+        </select>
+        <button id="subscribe-btn">Subscribe</button>
+        <button id="unsubscribe-btn">Unsubscribe</button>
+        <button id="change-mode-btn">Change Mode</button>
+    </div>
+
+    <div class="data-table-container">
+        <table class="data-table">
+            <thead>
+            <tr>
+                <th>Instrument</th>
+                <th>LTP</th>
+                <th>Change %</th>
+                <th>LTQ</th>
+                <th>Time</th>
+                <th>Delta</th>
+                <th>Gamma</th>
+                <th>Vega</th>
+                <th>Theta</th>
+                <th>IV</th>
+                <th>Bids</th>
+                <th>Asks</th>
+            </tr>
+            </thead>
+            <tbody id="market-data-body"></tbody>
+        </table>
+    </div>
+
+    <h3>Raw Messages</h3>
+    <div id="message-area" class="message-area"></div>
+</div>
+
+
+
+<script>
+function getCookie(name){
+    let m=document.cookie.match('(^|;)\\s*'+name+'\\s*=\\s*([^;]+)');
+    return m?m.pop():'';
+}
+const csrftoken=getCookie('csrftoken');
+const messageArea=document.getElementById("message-area");
+const marketDataBody=document.getElementById("market-data-body");
+
+let es;
+
+// Function to start SSE connection
+function startSSE(){
+    es = new EventSource("{% url 'market_data_stream' %}");
+
+    es.onopen = () => setStatus("connected");
+    es.onerror = () => setStatus("reconnecting");
+
+    es.onmessage = (e) => {
+        if(!e.data || e.data === ":") return; // skip heartbeats
+        let obj;
+        try {
+            obj = JSON.parse(e.data);
+        } catch(err){
+            console.error("Invalid JSON:", e.data);
+            return;
+        }
+        logMsg(JSON.stringify(obj));
+
+        if(obj.feeds){
+            for(const key in obj.feeds){
+                updateRow(key,obj.feeds[key]);
+            }
+        }
+    };
+}
+
+
+function updateRow(key, feed) {
+
+    // ---- Normalize the structure ----
+    const ltpc = feed?.ltpc 
+              || feed?.full?.ltpc
+              || feed?.index_full?.ltpc 
+              || {};
+
+    const greeks = feed?.full?.optionGreeks || {};
+    const marketLevels = feed?.full?.marketLevel || [];
+
+    const ltp = ltpc.ltp || "";
+    const cp  = ltpc.cp || "";     // % change
+    const ltq = ltpc.ltq || "";
+    const ltt = ltpc.ltt || "";
+
+    const bids = [];
+    const asks = [];
+
+    marketLevels.forEach(m => {
+        bids.push(`${m.bidP}@${m.bidQ}`);
+        asks.push(`${m.askP}@${m.askQ}`);
+    });
+
+    // ---- Create row if missing ----
+    const id = `row-${key.replace(/[^a-zA-Z0-9]/g, "_")}`;
+    let row = document.getElementById(id);
+
+    if (!row) {
+        row = marketDataBody.insertRow();
+        row.id = id;
+        for (let i = 0; i < 12; i++) row.insertCell();
+    }
+
+    // ---- Update values ----
+    row.cells[0].textContent = key;
+
+    row.cells[1].textContent = ltp !== "" ? Number(ltp).toFixed(2) : "";
+    row.cells[2].textContent = cp !== "" ? Number(cp).toFixed(2) + "%" : "";
+    row.cells[3].textContent = ltq || "";
+
+    // Convert epoch → time
+    row.cells[4].textContent = ltt ? new Date(Number(ltt)).toLocaleTimeString() : "";
+
+    row.cells[5].textContent = greeks.delta || "";
+    row.cells[6].textContent = greeks.gamma || "";
+    row.cells[7].textContent = greeks.vega || "";
+    row.cells[8].textContent = greeks.theta || "";
+    row.cells[9].textContent = greeks.iv || "";
+
+    row.cells[10].textContent = bids.join(", ");
+    row.cells[11].textContent = asks.join(", ");
+
+    // ---- Highlight price movement ----
+    if (ltp) {
+        const old = parseFloat(row.cells[1].getAttribute("data-old")) || 0;
+
+        if (ltp > old) {
+            row.cells[1].className = "price-up";
+        } else if (ltp < old) {
+            row.cells[1].className = "price-down";
+        } else {
+            row.cells[1].className = "";
+        }
+        row.cells[1].setAttribute("data-old", ltp);
+    }
+}
+
+
+// Connection status
+function setStatus(st){
+    const el=document.getElementById("connection-status");
+    el.innerHTML=`<span class="status-indicator ${st}"></span>${st}`;
+}
+
+// Logging raw messages
+function logMsg(msg){
+    const d=document.createElement("div");
+    d.textContent=`[${new Date().toLocaleTimeString()}] ${msg}`;
+    messageArea.prepend(d);
+    if(messageArea.children.length>20)
+        messageArea.removeChild(messageArea.lastChild);
+}
+
+
+// API helper
+async function postApi(url, body){
+    const r=await fetch(url,{
+        method:"POST",
+        headers:{"Content-Type":"application/json","X-CSRFToken":csrftoken},
+        body:JSON.stringify(body)
+    });
+    return r.json();
+}
+
+// Subscribe/Unsubscribe buttons
+document.getElementById("subscribe-btn").onclick=async()=>{
+    const keys=document.getElementById("instrument-keys").value.split(",").map(s=>s.trim());
+    const mode=document.getElementById("subscription-mode").value;
+    const res=await postApi("{% url 'md_api_subscribe' %}",{instrumentKeys:keys, mode});
+    logMsg(JSON.stringify(res));
+};
+
+document.getElementById("unsubscribe-btn").onclick=async()=>{
+    const keys=document.getElementById("instrument-keys").value.split(",").map(s=>s.trim());
+    const res=await postApi("{% url 'md_api_unsubscribe' %}",{instrumentKeys:keys});
+    logMsg(JSON.stringify(res));
+};
+
+document.getElementById("change-mode-btn").onclick=async()=>{
+    const keys=document.getElementById("instrument-keys").value.split(",").map(s=>s.trim());
+    const mode=document.getElementById("subscription-mode").value;
+    const res=await postApi("{% url 'md_api_change_mode' %}",{instrumentKeys:keys, mode});
+    logMsg(JSON.stringify(res));
+};
+
+// Start SSE on page load
+startSSE();
+</script>
+
+{% endblock %}

@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Home</title>
+<style>
+    :root {
+  --bg1: #5A4FF7;
+  --bg2: #8F66FF;
+  --glass: rgba(255, 255, 255, 0.10);
+  --glass-strong: rgba(255, 255, 255, 0.18);
+  --accent: #ffffff;
+  --muted: rgba(255, 255, 255, 0.85);
+  --btn-bg: rgba(255, 255, 255, 0.95);
+  --btn-text: #5A4FF7;
+}
+
+/* Full page background */
+html, body {
+  height: 100%;
+  margin: 0;
+  font-family: Inter, "Poppins", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+  background: linear-gradient(135deg, var(--bg1), var(--bg2));
+  color: var(--accent);
+}
+
+/* Top header bar */
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 20px 28px;
+  background: linear-gradient(90deg, rgba(255,255,255,0.03), rgba(255,255,255,0.02));
+  box-shadow: 0 6px 20px rgba(0,0,0,0.25);
+  backdrop-filter: blur(6px);
+  position: relative;
+}
+
+/* Brand section (left side) */
+.brand {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+}
+.brand h1 {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 600;
+  letter-spacing: 0.1px;
+  color: var(--accent);
+}
+.brand p {
+  margin: 0;
+  font-size: 13px;
+  color: var(--muted);
+  opacity: 0.95;
+}
+
+/* Button group (right side) */
+.btn-group {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+}
+
+/* Pill buttons */
+.pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  text-decoration: none;
+  padding: 10px 16px;
+  border-radius: 999px;
+  font-size: 14px;
+  font-weight: 600;
+  box-shadow: 0 6px 14px rgba(0,0,0,0.18);
+  transition: transform 0.12s ease, box-shadow 0.12s ease;
+  white-space: nowrap;
+  cursor: pointer;
+  background: var(--btn-bg);
+  color: var(--btn-text);
+  position: relative;
+}
+.pill.ghost {
+  background: transparent;
+  color: var(--accent);
+  border: 1px solid rgba(255,255,255,0.12);
+  backdrop-filter: blur(4px);
+}
+.pill:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 15px rgba(0,0,0,0.25);
+}
+
+/* Main content area */
+.main {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: calc(100% - 72px);
+  padding: 24px;
+}
+
+/* Optional card styling */
+.card {
+  width: min(980px, 96%);
+  background: linear-gradient(180deg, rgba(255,255,255,0.03), rgba(255,255,255,0.02));
+  border-radius: 16px;
+  padding: 32px;
+  box-shadow: 0 18px 60px rgba(0,0,0,0.35);
+  color: var(--muted);
+  backdrop-filter: blur(6px);
+}
+
+/* Dropdown container */
+.dropdown {
+  position: relative;
+  display: inline-block;
+}
+
+/* Dropdown content (hidden by default) */
+.dropdown-content {
+  display: none;
+  position: absolute;
+  top: 100%; /* directly below button */
+  left: 0;
+  background: rgba(255,255,255,0.95);
+  color: #5A4FF7;
+  min-width: 180px;
+  border-radius: 12px;
+  box-shadow: 0 8px 20px rgba(0,0,0,0.25);
+  flex-direction: column;
+  z-index: 100;
+  padding: 10px 0;
+}
+
+/* Dropdown links */
+.dropdown-content a {
+  padding: 10px 20px;
+  display: block;
+  text-decoration: none;
+  color: #5A4FF7;
+  font-weight: 500;
+  transition: background 0.2s;
+}
+.dropdown-content a:hover {
+  background: rgba(90,79,247,0.1);
+}
+
+/* Show dropdown when hovering anywhere inside container */
+.dropdown:hover .dropdown-content {
+  display: flex;
+}
+
+/* Responsive adjustments */
+@media (max-width: 600px) {
+  .topbar {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 12px;
+    padding: 16px;
+  }
+  .brand {
+    align-items: flex-start;
+  }
+  .btn-group {
+    justify-content: flex-end;
+    gap: 8px;
+  }
+}
+
+</style>
+</head>
+<body>
+
+  <!-- Top header: left => title, right => rounded action buttons -->
+  <header class="topbar" role="banner">
+    <div class="brand" aria-label="App title">
+      <h1>Welcome to Your Upstox App!</h1>
+      <p>You have successfully logged in with Upstox.</p>
+    </div>
+
+  <nav class="btn-group" aria-label="Primary actions">
+  <a class="pill primary" href="{% url 'upstox-profile' %}" title="View Upstox Profile">
+    View Upstox Profile
+  </a>
+
+  <a class="pill ghost" href="{% url 'login' %}" title="Back to Login">
+    Back to Login
+  </a>
+
+  <a class="pill ghost" href="{% url 'nlp' %}" title="Back to Login">
+    search table.
+  </a>
+
+  <div class="dropdown">
+  <a class="pill">Portfolio</a>
+  <div class="dropdown-content">
+    <a href="{% url 'upstox-positions' %}">Positions</a>
+    <a href="{% url 'upstox-holdings' %}">Holdings</a>
+     <a href="{% url 'market_data' %}">Market Data</a>
+
+  </div>
+</div>
+
+</nav>
+
+  </header>
+
+  <main class="main" role="main">
+    {% block main %}{% endblock %}
+  </main>
+
+</body>
+</html>
